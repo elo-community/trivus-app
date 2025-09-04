@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:wepin_flutter_login_lib/wepin_flutter_login_lib.dart';
+import 'package:wepin_flutter_login_lib/type/wepin_flutter_login_lib_type.dart';
+import 'dart:io';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -9,8 +12,107 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
+  bool _isInitialized = false;
+  WepinLogin? _wepinLogin;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeWepin();
+  }
+
+  // 플랫폼별 앱 키 반환
+  String _getWepinAppKey() {
+    if (Platform.isAndroid) {
+      return 'ak_live_nyLcIlDwtwbhw16y0Qvo9lKuuF2DkuFqnRQX1tj34MR'; // Android 앱 키
+    } else if (Platform.isIOS) {
+      return 'ak_live_UDRrdmM1Q9lI7guBf72C9GKFIeluE3vhp0il1mYK6Cp'; // iOS 앱 키
+    }
+    return 'ak_live_nyLcIlDwtwbhw16y0Qvo9lKuuF2DkuFqnRQX1tj34MR'; // 기본값
+  }
+
+  // Wepin App ID (공통)
+  String _getWepinAppId() {
+    return '3f2b52c0c69e1c63ad720046a6977c0b'; // Wepin App ID
+  }
+
+  Future<void> _initializeWepin() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // 디버깅용 로그
+      print('Platform: ${Platform.operatingSystem}');
+      print('App Key: ${_getWepinAppKey()}');
+      print('App ID: ${_getWepinAppId()}');
+      
+      // WepinLogin 인스턴스 생성 및 초기화
+      _wepinLogin = WepinLogin(
+        wepinAppKey: _getWepinAppKey(),
+        wepinAppId: _getWepinAppId(),
+      );
+      
+      await _wepinLogin!.init();
+      
+      // 초기화 완료 확인
+      if (_wepinLogin!.isInitialized()) {
+        setState(() {
+          _isInitialized = true;
+        });
+        
+        // 초기화 완료 알림
+        _showInitializationSuccessDialog();
+      } else {
+        _showErrorDialog('Wepin 초기화에 실패했습니다.');
+      }
+    } catch (e) {
+      _showErrorDialog('Wepin 초기화 중 오류 발생: $e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _showInitializationSuccessDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('초기화 완료'),
+        content: const Text('Wepin이 성공적으로 초기화되었습니다!'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('확인'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showErrorDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('오류'),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('확인'),
+          ),
+        ],
+      ),
+    );
+  }
 
   Future<void> _loginWithGoogle() async {
+    if (!_isInitialized) {
+      _showErrorDialog('Wepin이 초기화되지 않았습니다.');
+      return;
+    }
+
     setState(() {
       _isLoading = true;
     });
@@ -90,14 +192,33 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  const SizedBox(height: 60),
+                  
+                  // 초기화 상태 표시
+                  const SizedBox(height: 20),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _isInitialized ? Colors.green : Colors.orange,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      _isInitialized ? 'Wepin 초기화 완료' : 'Wepin 초기화 중...',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 40),
                   
                   // 구글 로그인 버튼
                   SizedBox(
                     width: double.infinity,
                     height: 56,
                     child: ElevatedButton.icon(
-                      onPressed: _isLoading ? null : _loginWithGoogle,
+                      onPressed: (_isLoading || !_isInitialized) ? null : _loginWithGoogle,
                       icon: _isLoading
                           ? const SizedBox(
                               width: 20,
@@ -109,7 +230,11 @@ class _LoginScreenState extends State<LoginScreen> {
                             )
                           : const Icon(Icons.login, color: Colors.white),
                       label: Text(
-                        _isLoading ? '로그인 중...' : 'Google로 로그인',
+                        _isLoading 
+                            ? '로그인 중...' 
+                            : !_isInitialized 
+                                ? '초기화 중...' 
+                                : 'Google로 로그인',
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
