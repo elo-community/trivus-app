@@ -117,20 +117,54 @@ class _LoginScreenState extends State<LoginScreen> {
       _isLoading = true;
     });
 
-    // 로딩 시뮬레이션 (2초)
-    await Future.delayed(const Duration(seconds: 2));
-
-    setState(() {
-      _isLoading = false;
-    });
-
-    // 성공 메시지
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('로그인 성공! (UI 테스트용)'),
-        backgroundColor: Colors.green,
-      ),
-    );
+    try {
+      // 구글 OAuth 클라이언트 ID (google-services.json에서 가져온 값)
+      const String googleClientId = '1012292393537-92u09cq86qffqkkmreukt46m3e00ova7.apps.googleusercontent.com';
+      
+      // Wepin을 통한 구글 OAuth 로그인
+      final result = await _wepinLogin!.loginWithOauthProvider(
+        provider: 'google',
+        clientId: googleClientId,
+      );
+      
+      if (result != null) {
+        // 로그인 성공
+        setState(() {
+          _isLoading = false;
+        });
+        
+        // 로그인 성공 메시지
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('구글 로그인 성공!'),
+            backgroundColor: Colors.green,
+          ),
+        );
+        
+        // WebView 화면으로 이동 (임시 사용자 정보)
+        Navigator.pushReplacementNamed(
+          context, 
+          '/webview',
+          arguments: {
+            'userEmail': 'user@example.com',
+            'userName': 'Google User',
+          }
+        );
+      } else {
+        // 로그인 실패
+        setState(() {
+          _isLoading = false;
+        });
+        
+        _showErrorDialog('구글 로그인에 실패했습니다.');
+      }
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+      });
+      
+      _showErrorDialog('구글 로그인 중 오류 발생: $e');
+    }
   }
 
   @override

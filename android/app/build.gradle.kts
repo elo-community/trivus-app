@@ -3,6 +3,7 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -30,7 +31,7 @@ android {
         versionName = flutter.versionName
         
         // Deep Link 설정 => 리디렉션 스킴 형식: wepin. + Wepin 앱 ID
-        manifestPlaceholders["appAuthRedirectScheme"] = "wepin.trivus"
+        manifestPlaceholders["appAuthRedirectScheme"] = "wepin.3f2b52c0c69e1c63ad720046a6977c0b"
     }
 
     buildTypes {
