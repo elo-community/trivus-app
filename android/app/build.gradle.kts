@@ -28,6 +28,9 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        
+        // Deep Link 설정 => 리디렉션 스킴 형식: wepin. + Wepin 앱 ID
+        manifestPlaceholders["appAuthRedirectScheme"] = "wepin.trivus"
     }
 
     buildTypes {
