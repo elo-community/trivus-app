@@ -118,8 +118,14 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // 구글 OAuth 클라이언트 ID (google-services.json에서 가져온 값)
+      // 구글 OAuth 클라이언트 ID - 실제 유효한 클라이언트 ID 필요
+      // 이 ID는 Google Cloud Console에서 생성된 실제 OAuth 2.0 클라이언트 ID여야 함
       const String googleClientId = '1012292393537-92u09cq86qffqkkmreukt46m3e00ova7.apps.googleusercontent.com';
+      
+      print('=== 구글 로그인 시작 ===');
+      print('Provider: google');
+      print('Client ID: $googleClientId');
+      print('Wepin App ID: ${_getWepinAppId()}');
       
       // Wepin을 통한 구글 OAuth 로그인
       final result = await _wepinLogin!.loginWithOauthProvider(
@@ -127,7 +133,12 @@ class _LoginScreenState extends State<LoginScreen> {
         clientId: googleClientId,
       );
       
+      print('=== 로그인 결과 ===');
+      print('Result: $result');
+      print('Result type: ${result.runtimeType}');
+      
       if (result != null) {
+        print('=== 로그인 성공 ===');
         // 로그인 성공
         setState(() {
           _isLoading = false;
@@ -151,6 +162,7 @@ class _LoginScreenState extends State<LoginScreen> {
           }
         );
       } else {
+        print('=== 로그인 실패: result is null ===');
         // 로그인 실패
         setState(() {
           _isLoading = false;
@@ -158,7 +170,11 @@ class _LoginScreenState extends State<LoginScreen> {
         
         _showErrorDialog('구글 로그인에 실패했습니다.');
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      print('=== 로그인 오류 ===');
+      print('Error: $e');
+      print('Stack trace: $stackTrace');
+      
       setState(() {
         _isLoading = false;
       });
