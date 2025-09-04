@@ -123,28 +123,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Trivus WebView'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.home),
-            onPressed: _goHome,
-            tooltip: '홈',
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: _reload,
-            tooltip: '새로고침',
-          ),
-        ],
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(1.0),
-          child: _isLoading
-              ? const LinearProgressIndicator()
-              : const SizedBox.shrink(),
-        ),
-      ),
       body: Stack(
         children: [
           WebViewWidget(controller: _controller),
@@ -153,33 +131,6 @@ class _WebViewScreenState extends State<WebViewScreen> {
               child: CircularProgressIndicator(),
             ),
         ],
-      ),
-      bottomNavigationBar: BottomAppBar(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: _goBack,
-              tooltip: '뒤로가기',
-            ),
-            IconButton(
-              icon: const Icon(Icons.arrow_forward),
-              onPressed: _goForward,
-              tooltip: '앞으로가기',
-            ),
-            IconButton(
-              icon: const Icon(Icons.refresh),
-              onPressed: _reload,
-              tooltip: '새로고침',
-            ),
-            IconButton(
-              icon: const Icon(Icons.home),
-              onPressed: _goHome,
-              tooltip: '홈',
-            ),
-          ],
-        ),
       ),
     );
   }
