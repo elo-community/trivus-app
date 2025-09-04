@@ -33,7 +33,7 @@ class WebViewScreen extends StatefulWidget {
 class _WebViewScreenState extends State<WebViewScreen> {
   late final WebViewController _controller;
   bool _isLoading = true;
-  String _currentUrl = 'https://www.google.com'; // 기본 URL (원하는 웹사이트로 변경)
+  String _currentUrl = 'https://app.trivus.net/auth/login-bridge'; // 기본 URL (원하는 웹사이트로 변경)
 
   @override
   void initState() {
@@ -72,6 +72,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
           onNavigationRequest: (NavigationRequest request) {
             // 외부 링크는 기본 브라우저에서 열기
             if (request.url.startsWith('http') && 
+                !request.url.contains('trivus.net') && 
                 !request.url.contains('google.com') && 
                 !request.url.contains('youtube.com') &&
                 !request.url.contains('github.com')) {
@@ -116,7 +117,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
   }
 
   void _goHome() {
-    _controller.loadRequest(Uri.parse('https://www.google.com'));
+    _controller.loadRequest(Uri.parse('https://app.trivus.net/auth/login-bridge'));
   }
 
   @override
