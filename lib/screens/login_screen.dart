@@ -122,11 +122,6 @@ class _LoginScreenState extends State<LoginScreen> {
       // 이 ID는 Google Cloud Console에서 생성된 실제 OAuth 2.0 클라이언트 ID여야 함
       const String googleClientId = '1012292393537-92u09cq86qffqkkmreukt46m3e00ova7.apps.googleusercontent.com';
       
-      print('=== 구글 로그인 시작 ===');
-      print('Provider: google');
-      print('Client ID: $googleClientId');
-      print('Wepin App ID: ${_getWepinAppId()}');
-      
       // Wepin을 통한 구글 OAuth 로그인
       final result = await _wepinLogin!.loginWithOauthProvider(
         provider: 'google',
