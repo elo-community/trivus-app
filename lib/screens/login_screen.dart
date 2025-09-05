@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:wepin_flutter_login_lib/wepin_flutter_login_lib.dart';
 import 'package:wepin_flutter_login_lib/type/wepin_flutter_login_lib_type.dart';
+import 'package:wepin_flutter_widget_sdk/wepin_flutter_widget_sdk.dart';
 import 'dart:io';
 
 class LoginScreen extends StatefulWidget {
@@ -14,6 +15,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
   bool _isInitialized = false;
   WepinLogin? _wepinLogin;
+  WepinWidgetSDK? _wepinSDK;
 
   @override
   void initState() {
@@ -42,10 +44,6 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // 디버깅용 로그
-      print('Platform: ${Platform.operatingSystem}');
-      print('App Key: ${_getWepinAppKey()}');
-      print('App ID: ${_getWepinAppId()}');
       
       // WepinLogin 인스턴스 생성 및 초기화
       _wepinLogin = WepinLogin(
@@ -55,14 +53,21 @@ class _LoginScreenState extends State<LoginScreen> {
       
       await _wepinLogin!.init();
       
+      // WepinWidgetSDK 인스턴스 생성 및 초기화 (지갑 위젯용)
+      _wepinSDK = WepinWidgetSDK(
+        wepinAppKey: _getWepinAppKey(),
+        wepinAppId: _getWepinAppId(),
+      );
+      
+      await _wepinSDK!.init();
+      
       // 초기화 완료 확인
-      if (_wepinLogin!.isInitialized()) {
+      if (_wepinLogin!.isInitialized() && _wepinSDK!.isInitialized()) {
         setState(() {
           _isInitialized = true;
         });
         
-        // 초기화 완료 알림
-        _showInitializationSuccessDialog();
+    
       } else {
         _showErrorDialog('Wepin 초기화에 실패했습니다.');
       }
@@ -75,21 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _showInitializationSuccessDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('초기화 완료'),
-        content: const Text('Wepin이 성공적으로 초기화되었습니다!'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('확인'),
-          ),
-        ],
-      ),
-    );
-  }
+
 
   void _showErrorDialog(String message) {
     showDialog(
@@ -146,13 +137,13 @@ class _LoginScreenState extends State<LoginScreen> {
       // 이 ID는 Google Cloud Console에서 생성된 실제 OAuth 2.0 클라이언트 ID여야 함
       const String googleClientId = '1012292393537-92u09cq86qffqkkmreukt46m3e00ova7.apps.googleusercontent.com';
       
-      final result = await _wepinLogin!.loginWithOauthProvider(
+      final wepinUser = await _wepinLogin!.loginWepinWithOauthProvider(
         provider: 'google',
         clientId: googleClientId,
       );
       
-      if (result != null) {
-        await _proceedWithIdTokenLogin(result);
+      if (wepinUser != null && wepinUser.status == 'success') {
+        _showWepinUserInfo(wepinUser);
       } else {
         setState(() {
           _isLoading = false;
@@ -168,26 +159,74 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  Future<void> _proceedWithIdTokenLogin(dynamic oauthResult) async {
+  void _showWepinUserInfo(dynamic wepinUser) {
+    setState(() {
+      _isLoading = false;
+    });
+    
+    final userInfo = wepinUser.userInfo;
+    final userStatus = wepinUser.userStatus;
+    final token = wepinUser.token;
+    
+    String message = '📋 사용자 정보\n'
+        '${userInfo.toString()}\n\n'
+        '🔐 로그인 상태\n'
+        '${userStatus.toString()}\n\n'
+        '🎫 토큰 정보\n'
+        '${token.toString()}';
+    
+    print('token: $token');
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('✅ Wepin 로그인 성공'),
+        content: SingleChildScrollView(
+          child: Text(
+            message,
+            style: const TextStyle(fontSize: 11),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _openWepinWallet();
+            },
+            child: const Text('지갑 열기'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _navigateToWebView();
+            },
+            child: const Text('WebView로 이동'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _openWepinWallet() async {
     try {
-      // LoginOauthResult에서 실제 ID 토큰 추출
-      final String idToken = oauthResult.token;
+      // Wepin 지갑 위젯 열기
+      await _wepinSDK!.openWidget(context);
       
-      // loginWithIdToken 호출
-      final loginResult = await _wepinLogin!.loginWithIdToken(
-        idToken: idToken,
+      print('Wepin 지갑이 열렸습니다');
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Wepin 지갑이 열렸습니다!'),
+          backgroundColor: Colors.blue,
+        ),
       );
-      
-      // 성공 결과를 Alert로 표시
-      _showSuccessDialog(
-        'Provider: ${loginResult.provider}\n\n'
-        'Firebase ID Token:\n${loginResult.token.idToken.substring(0, 50)}...\n\n'
-        'Firebase Refresh Token:\n${loginResult.token.refreshToken.substring(0, 50)}...'
-      );
-      
     } catch (e) {
-      print('❌ ID Token 로그인 실패: $e');
-      _navigateToWebView();
+      print('지갑 열기 오류: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('지갑 열기 실패: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 

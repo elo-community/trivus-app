@@ -41,6 +41,7 @@ dependencies:
   # URL launcher for opening external links
   url_launcher: ^6.2.2
   wepin_flutter_login_lib: ^1.0.0
+  wepin_flutter_widget_sdk: ^1.0.0
 
 dev_dependencies:
   flutter_test:
