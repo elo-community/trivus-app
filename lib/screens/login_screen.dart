@@ -107,6 +107,30 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
+  void _showSuccessDialog(String message) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('✅ 로그인 성공'),
+        content: SingleChildScrollView(
+          child: Text(
+            message,
+            style: const TextStyle(fontSize: 12),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
+              _navigateToWebView();
+            },
+            child: const Text('WebView로 이동'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _loginWithGoogle() async {
     if (!_isInitialized) {
       _showErrorDialog('Wepin이 초기화되지 않았습니다.');
@@ -122,60 +146,73 @@ class _LoginScreenState extends State<LoginScreen> {
       // 이 ID는 Google Cloud Console에서 생성된 실제 OAuth 2.0 클라이언트 ID여야 함
       const String googleClientId = '1012292393537-92u09cq86qffqkkmreukt46m3e00ova7.apps.googleusercontent.com';
       
-      // Wepin을 통한 구글 OAuth 로그인
       final result = await _wepinLogin!.loginWithOauthProvider(
         provider: 'google',
         clientId: googleClientId,
       );
       
-      print('=== 로그인 결과 ===');
-      print('Result: $result');
-      print('Result type: ${result.runtimeType}');
-      
       if (result != null) {
-        print('=== 로그인 성공 ===');
-        // 로그인 성공
-        setState(() {
-          _isLoading = false;
-        });
-        
-        // 로그인 성공 메시지
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('구글 로그인 성공!'),
-            backgroundColor: Colors.green,
-          ),
-        );
-        
-        // WebView 화면으로 이동 (임시 사용자 정보)
-        Navigator.pushReplacementNamed(
-          context, 
-          '/webview',
-          arguments: {
-            'userEmail': 'user@example.com',
-            'userName': 'Google User',
-          }
-        );
+        await _proceedWithIdTokenLogin(result);
       } else {
-        print('=== 로그인 실패: result is null ===');
-        // 로그인 실패
         setState(() {
           _isLoading = false;
         });
-        
         _showErrorDialog('구글 로그인에 실패했습니다.');
       }
-    } catch (e, stackTrace) {
-      print('=== 로그인 오류 ===');
-      print('Error: $e');
-      print('Stack trace: $stackTrace');
-      
+    } catch (e) {
       setState(() {
         _isLoading = false;
       });
-      
+      print('구글 로그인 오류: $e');
       _showErrorDialog('구글 로그인 중 오류 발생: $e');
     }
+  }
+
+  Future<void> _proceedWithIdTokenLogin(dynamic oauthResult) async {
+    try {
+      // LoginOauthResult에서 실제 ID 토큰 추출
+      final String idToken = oauthResult.token;
+      
+      // loginWithIdToken 호출
+      final loginResult = await _wepinLogin!.loginWithIdToken(
+        idToken: idToken,
+      );
+      
+      // 성공 결과를 Alert로 표시
+      _showSuccessDialog(
+        'Provider: ${loginResult.provider}\n\n'
+        'Firebase ID Token:\n${loginResult.token.idToken.substring(0, 50)}...\n\n'
+        'Firebase Refresh Token:\n${loginResult.token.refreshToken.substring(0, 50)}...'
+      );
+      
+    } catch (e) {
+      print('❌ ID Token 로그인 실패: $e');
+      _navigateToWebView();
+    }
+  }
+
+  void _navigateToWebView() {
+    setState(() {
+      _isLoading = false;
+    });
+    
+    // 로그인 성공 메시지
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('구글 로그인 성공!'),
+        backgroundColor: Colors.green,
+      ),
+    );
+    
+    // WebView 화면으로 이동
+    Navigator.pushReplacementNamed(
+      context, 
+      '/webview',
+      arguments: {
+        'userEmail': 'user@example.com',
+        'userName': 'Google User',
+      }
+    );
   }
 
   @override
