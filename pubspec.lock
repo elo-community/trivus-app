@@ -653,6 +653,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.0"
+  wepin_flutter_pin_pad:
+    dependency: "direct main"
+    description:
+      name: wepin_flutter_pin_pad
+      sha256: c823477351e994fdbd444080e01a67a79aec20115652f0c97bf6d2b54c174d3d
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   wepin_flutter_storage:
     dependency: transitive
     description:

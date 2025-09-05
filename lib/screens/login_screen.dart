@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:wepin_flutter_login_lib/wepin_flutter_login_lib.dart';
 import 'package:wepin_flutter_login_lib/type/wepin_flutter_login_lib_type.dart';
 import 'package:wepin_flutter_widget_sdk/wepin_flutter_widget_sdk.dart';
+import 'package:wepin_flutter_pin_pad/wepin_flutter_pin_pad.dart';
+import 'package:wepin_flutter_pin_pad/wepin_flutter_pin_pad_types.dart';
 import 'dart:io';
 
 class LoginScreen extends StatefulWidget {
@@ -16,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isInitialized = false;
   WepinLogin? _wepinLogin;
   WepinWidgetSDK? _wepinSDK;
+  WepinPinPad? _wepinPinPad;
 
   @override
   void initState() {
@@ -61,8 +64,16 @@ class _LoginScreenState extends State<LoginScreen> {
       
       await _wepinSDK!.init();
       
+      // WepinPinPad 인스턴스 생성 및 초기화 (핀 패드용)
+      _wepinPinPad = WepinPinPad(
+        wepinAppKey: _getWepinAppKey(),
+        wepinAppId: _getWepinAppId(),
+      );
+      
+      await _wepinPinPad!.init('ko');
+      
       // 초기화 완료 확인
-      if (_wepinLogin!.isInitialized() && _wepinSDK!.isInitialized()) {
+      if (_wepinLogin!.isInitialized() && _wepinSDK!.isInitialized() && _wepinPinPad!.isInitialized()) {
         setState(() {
           _isInitialized = true;
         });
@@ -197,6 +208,13 @@ class _LoginScreenState extends State<LoginScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
+              _generateAuthPINBlock();
+            },
+            child: const Text('PIN 인증'),
+          ),
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop();
               _navigateToWebView();
             },
             child: const Text('WebView로 이동'),
@@ -224,6 +242,30 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('지갑 열기 실패: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
+  Future<void> _generateAuthPINBlock() async {
+    try {
+      // 사용자 인증용 PIN Block 생성 (1개)
+      final result = await _wepinPinPad!.generateAuthPINBlock(context, 1);
+      
+      print('PIN Block 생성 성공: $result');
+      
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('PIN Block이 생성되었습니다!'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    } catch (e) {
+      print('PIN Block 생성 오류: $e');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('PIN Block 생성 실패: $e'),
           backgroundColor: Colors.red,
         ),
       );
