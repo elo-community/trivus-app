@@ -19,7 +19,7 @@ class WebViewScreen extends StatefulWidget {
 class _WebViewScreenState extends State<WebViewScreen> {
   late final WebViewController _controller;
   bool _isLoading = true;
-  String _currentUrl = 'https://www.trivus.net/auth/login-bridge';
+  String _currentUrl = 'https://app.trivus.net/auth/login-bridge';
 
   @override
   void initState() {
@@ -88,7 +88,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
   }
 
   void _goHome() {
-    _controller.loadRequest(Uri.parse('https://www.trivus.net/auth/login-bridge'));
+    _controller.loadRequest(Uri.parse('https://app.trivus.net/auth/login-bridge'));
   }
 
   void _logout() {

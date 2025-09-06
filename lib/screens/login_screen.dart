@@ -144,8 +144,6 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      // 구글 OAuth 클라이언트 ID - 실제 유효한 클라이언트 ID 필요
-      // 이 ID는 Google Cloud Console에서 생성된 실제 OAuth 2.0 클라이언트 ID여야 함
       const String googleClientId = '1012292393537-92u09cq86qffqkkmreukt46m3e00ova7.apps.googleusercontent.com';
       
       final wepinUser = await _wepinLogin!.loginWepinWithOauthProvider(
@@ -178,6 +176,10 @@ class _LoginScreenState extends State<LoginScreen> {
     final userInfo = wepinUser.userInfo;
     final userStatus = wepinUser.userStatus;
     final token = wepinUser.token;
+
+    print('wepinUser: $wepinUser');
+    print('wepinUser: ${wepinUser.walletId}');
+
     
     String message = '📋 사용자 정보\n'
         '${userInfo.toString()}\n\n'
@@ -185,8 +187,8 @@ class _LoginScreenState extends State<LoginScreen> {
         '${userStatus.toString()}\n\n'
         '🎫 토큰 정보\n'
         '${token.toString()}';
-    
-    print('token: $token');
+
+  
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
