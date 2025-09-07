@@ -292,10 +292,24 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // 임시 accessToken 생성 함수
+  String _generateTempAccessToken() {
+    // 실제로는 백엔드에서 받아올 토큰
+    // 임시로 JWT 형태의 더미 토큰 생성
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final dummyToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlRyaXZ1cyBVc2VyIiwiaWF0IjokdGltZXN0YW1wfQ.dummy_signature_$timestamp';
+    
+    print('Generated temp token: $dummyToken');
+    return dummyToken;
+  }
+
   void _navigateToWebView() {
     setState(() {
       _isLoading = false;
     });
+    
+    // 임시 accessToken 생성
+    final accessToken = _generateTempAccessToken();
     
     // 로그인 성공 메시지
     ScaffoldMessenger.of(context).showSnackBar(
@@ -305,13 +319,14 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
     );
     
-    // WebView 화면으로 이동
+    // WebView 화면으로 이동 (토큰과 함께)
     Navigator.pushReplacementNamed(
       context, 
       '/webview',
       arguments: {
         'userEmail': 'user@example.com',
         'userName': 'Google User',
+        'accessToken': accessToken,
       }
     );
   }

@@ -5,11 +5,13 @@ import 'login_screen.dart';
 class WebViewScreen extends StatefulWidget {
   final String userEmail;
   final String userName;
+  final String? accessToken;
 
   const WebViewScreen({
     super.key,
     required this.userEmail,
     required this.userName,
+    this.accessToken,
   });
 
   @override
@@ -45,6 +47,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
               _isLoading = false;
               _currentUrl = url;
             });
+            
+            // 페이지 로딩 완료 후 accessToken을 웹으로 전달
+            _sendTokenToWeb();
           },
           onWebResourceError: (WebResourceError error) {
             // 에러 처리
@@ -69,6 +74,54 @@ class _WebViewScreenState extends State<WebViewScreen> {
         ),
       )
       ..loadRequest(Uri.parse(_currentUrl));
+  }
+
+  // accessToken을 웹으로 전달하는 함수
+  void _sendTokenToWeb() {
+    // 디버깅용 alert 추가
+    // showDialog(
+    //   context: context,
+    //   builder: (context) => AlertDialog(
+    //     title: const Text('토큰 상태 확인'),
+    //     content: Text('accessToken: ${widget.accessToken ?? "NULL"}'),
+    //     actions: [
+    //       TextButton(
+    //         onPressed: () => Navigator.of(context).pop(),
+    //         child: const Text('확인'),
+    //       ),
+    //     ],
+    //   ),
+    // );
+    
+    if (widget.accessToken != null) {
+      final jsCode = '''
+        window.postMessage({
+          type: 'AUTH_TOKEN',
+          token: '${widget.accessToken}',
+          userEmail: '${widget.userEmail}',
+          userName: '${widget.userName}'
+        }, '*');
+      ''';
+      
+      _controller.runJavaScript(jsCode);
+      
+      // 앱 네이티브 alert로 토큰 표시
+      Future.delayed(const Duration(milliseconds: 500), () {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('토큰 전달 완료'),
+            content: Text('Token sent to web:\n${widget.accessToken}'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('확인'),
+              ),
+            ],
+          ),
+        );
+      });
+    }
   }
 
   void _goBack() async {

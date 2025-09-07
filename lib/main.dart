@@ -25,6 +25,7 @@ class TrivusApp extends StatelessWidget {
           return WebViewScreen(
             userEmail: args?['userEmail'] ?? 'user@example.com',
             userName: args?['userName'] ?? 'User',
+            accessToken: args?['accessToken'],
           );
         },
       },
