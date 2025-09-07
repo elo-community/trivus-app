@@ -297,8 +297,8 @@ class _LoginScreenState extends State<LoginScreen> {
     // 실제로는 백엔드에서 받아올 토큰
     // 임시로 JWT 형태의 더미 토큰 생성
     final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final dummyToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlRyaXZ1cyBVc2VyIiwiaWF0IjokdGltZXN0YW1wfQ.dummy_signature_$timestamp';
-    
+    // final dummyToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlRyaXZ1cyBVc2VyIiwiaWF0IjokdGltZXN0YW1wfQ.dummy_signature_$timestamp';
+    final dummyToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VybmFtZSI6ImEwMTA5MjgxMzAwN0BnbWFpbC5jb20iLCJzdWIiOjMsIndhbGxldEFkZHJlc3MiOiIweGM3QTAxRTYxRTY2NEQ4YjQwOTVEMmQ0ZTc0ZDI0QzY1OTk0Y0VlN0YiLCJpYXQiOjE3NTcyMjcyNTEsImV4cCI6MTc1NzMxMzY1MX0.QyKRsfHKWfLgtk9pR41GS7p20Nu_fiJKkIwdl4sFQVM';
     print('Generated temp token: $dummyToken');
     return dummyToken;
   }
@@ -324,8 +324,8 @@ class _LoginScreenState extends State<LoginScreen> {
       context, 
       '/webview',
       arguments: {
-        'userEmail': 'user@example.com',
-        'userName': 'Google User',
+        'userEmail': 'a01092813007@gmail.com',
+        'userName': '구단주',
         'accessToken': accessToken,
       }
     );

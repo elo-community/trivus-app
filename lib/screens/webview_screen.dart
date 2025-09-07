@@ -106,21 +106,21 @@ class _WebViewScreenState extends State<WebViewScreen> {
       _controller.runJavaScript(jsCode);
       
       // 앱 네이티브 alert로 토큰 표시
-      Future.delayed(const Duration(milliseconds: 500), () {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('토큰 전달 완료'),
-            content: Text('Token sent to web:\n${widget.accessToken}'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('확인'),
-              ),
-            ],
-          ),
-        );
-      });
+      // Future.delayed(const Duration(milliseconds: 500), () {
+      //   showDialog(
+      //     context: context,
+      //     builder: (context) => AlertDialog(
+      //       title: const Text('토큰 전달 완료'),
+      //       content: Text('Token sent to web:\n${widget.accessToken}'),
+      //       actions: [
+      //         TextButton(
+      //           onPressed: () => Navigator.of(context).pop(),
+      //           child: const Text('확인'),
+      //         ),
+      //       ],
+      //     ),
+      //   );
+      // });
     }
   }
 
