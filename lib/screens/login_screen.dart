@@ -78,6 +78,8 @@ class _LoginScreenState extends State<LoginScreen> {
           _isInitialized = true;
         });
         
+        // 기존 로그인 상태 확인
+        await _checkExistingLogin();
     
       } else {
         _showErrorDialog('Wepin 초기화에 실패했습니다.');
@@ -91,7 +93,20 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-
+  Future<void> _checkExistingLogin() async {
+    try {
+      // Wepin에서 현재 로그인된 사용자 정보 가져오기
+      var existingUser = await _wepinLogin!.getCurrentWepinUser();
+      
+      if (existingUser != null) {
+        // 기존 로그인이 있으면 동일한 모달 표시
+        _showWepinUserInfo(existingUser);
+      }
+    } catch (e) {
+      // 로그인되어 있지 않음 - 아무것도 하지 않음
+      print('기존 로그인 없음: $e');
+    }
+  }
 
   void _showErrorDialog(String message) {
     showDialog(
@@ -176,13 +191,16 @@ class _LoginScreenState extends State<LoginScreen> {
     final userInfo = wepinUser.userInfo;
     final userStatus = wepinUser.userStatus;
     final token = wepinUser.token;
+    final walletId = wepinUser.walletId;
 
     print('wepinUser: $wepinUser');
-    print('wepinUser: ${wepinUser.walletId}');
+    print('wepinUser walletId: $walletId');
 
     
     String message = '📋 사용자 정보\n'
         '${userInfo.toString()}\n\n'
+        '💼 지갑 ID\n'
+        '${walletId ?? "없음"}\n\n'
         '🔐 로그인 상태\n'
         '${userStatus.toString()}\n\n'
         '🎫 토큰 정보\n'
