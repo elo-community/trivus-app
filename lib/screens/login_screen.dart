@@ -303,11 +303,7 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Colors.blue, Colors.blueAccent],
-          ),
+          color: Colors.white,
         ),
         child: SafeArea(
           child: Center(
@@ -320,21 +316,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   Container(
                     width: 120,
                     height: 120,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+                   
+                    child: ClipRRect(
                       borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 10,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.account_balance_wallet,
-                      size: 60,
-                      color: Colors.blue,
+                        child: Image.asset(
+                          'assets/images/logo.png',
+                          fit: BoxFit.contain,
+                        errorBuilder: (context, error, stackTrace) {
+                          // 로고 파일이 없으면 기본 아이콘 표시
+                          return const Icon(
+                            Icons.account_balance_wallet,
+                            size: 60,
+                            color: Colors.blue,
+                          );
+                        },
+                      ),
                     ),
                   ),
                   const SizedBox(height: 40),
@@ -345,7 +341,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     style: TextStyle(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
-                      color: Colors.white,
+                      color: Colors.black87,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -353,7 +349,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     '블록체인 지갑으로 간편하게 로그인하세요',
                     style: TextStyle(
                       fontSize: 16,
-                      color: Colors.white70,
+                      color: Colors.black54,
                     ),
                     textAlign: TextAlign.center,
                   ),
