@@ -301,119 +301,172 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-        ),
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // 로고 영역
-                  Container(
-                    width: 120,
-                    height: 120,
-                   
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                        child: Image.asset(
-                          'assets/images/logo.png',
-                          fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) {
-                          // 로고 파일이 없으면 기본 아이콘 표시
-                          return const Icon(
-                            Icons.account_balance_wallet,
-                            size: 60,
-                            color: Colors.blue,
-                          );
-                        },
-                      ),
+      backgroundColor: const Color(0xFFF8F9FA),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32.0),
+          child: Column(
+            children: [
+              // 상단 여백
+              const Spacer(flex: 2),
+              
+              // 로고 영역
+              Container(
+                width: 80,
+                height: 80,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 20,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF4A90A4),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.home,
+                          size: 40,
+                          color: Colors.white,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              
+              const SizedBox(height: 32),
+              
+              // 앱 제목
+              const Text(
+                'Trivus',
+                style: TextStyle(
+                  fontSize: 36,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1A1A1A),
+                  letterSpacing: -0.5,
+                ),
+              ),
+              
+              const SizedBox(height: 16),
+              
+              // 부제목
+              const Text(
+                '기록은 온라인에\n경험은 오프라인에\n가치는 모두에게',
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Color(0xFF6B7280),
+                  height: 1.5,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              
+              // 중간 여백
+              const Spacer(flex: 3),
+              
+              // 초기화 상태 표시 (작게)
+              if (!_isInitialized || _isLoading)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: _isInitialized ? Colors.green.withOpacity(0.1) : Colors.orange.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _isInitialized ? Colors.green.withOpacity(0.3) : Colors.orange.withOpacity(0.3),
                     ),
                   ),
-                  const SizedBox(height: 40),
-                  
-                  // 앱 제목
-                  const Text(
-                    'Trivus',
+                  child: Text(
+                    _isInitialized ? 'Wepin 초기화 완료' : 'Wepin 초기화 중...',
                     style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
+                      color: _isInitialized ? Colors.green[700] : Colors.orange[700],
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    '블록체인 지갑으로 간편하게 로그인하세요',
-                    style: TextStyle(
-                      fontSize: 16,
-                      color: Colors.black54,
+                ),
+              
+              // 구글 로그인 버튼
+              Container(
+                width: double.infinity,
+                height: 56,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
-                    textAlign: TextAlign.center,
+                  ],
+                ),
+                child: ElevatedButton(
+                  onPressed: (_isLoading || !_isInitialized) ? null : _loginWithGoogle,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2D3748),
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    disabledBackgroundColor: const Color(0xFF9CA3AF),
                   ),
-                  
-                  // 초기화 상태 표시
-                  const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(
-                      color: _isInitialized ? Colors.green : Colors.orange,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      _isInitialized ? 'Wepin 초기화 완료' : 'Wepin 초기화 중...',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  
-                  const SizedBox(height: 40),
-                  
-                  // 구글 로그인 버튼
-                  SizedBox(
-                    width: double.infinity,
-                    height: 56,
-                    child: ElevatedButton.icon(
-                      onPressed: (_isLoading || !_isInitialized) ? null : _loginWithGoogle,
-                      icon: _isLoading
-                          ? const SizedBox(
+                  child: _isLoading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Container(
                               width: 20,
                               height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(4),
                               ),
-                            )
-                          : const Icon(Icons.login, color: Colors.white),
-                      label: Text(
-                        _isLoading 
-                            ? '로그인 중...' 
-                            : !_isInitialized 
-                                ? '초기화 중...' 
-                                : 'Google로 로그인',
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+                              child: const Icon(
+                                Icons.g_mobiledata,
+                                color: Color(0xFF2D3748),
+                                size: 16,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              _isLoading 
+                                  ? '로그인 중...' 
+                                  : !_isInitialized 
+                                      ? '초기화 중...' 
+                                      : '구글 계정으로 시작하기',
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: Colors.black87,
-                        elevation: 2,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+              
+              // 하단 여백
+              const Spacer(flex: 1),
+            ],
           ),
         ),
       ),
